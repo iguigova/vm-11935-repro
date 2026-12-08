@@ -1,2 +1,4 @@
 bin/
+__pycache__/
+results/**/*.pb.gz
 results/*.pb.gz
