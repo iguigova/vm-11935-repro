@@ -1,0 +1,99 @@
+# vm-11935-repro
+
+The test scripts and raw results behind
+[my comment](https://github.com/VictoriaMetrics/VictoriaMetrics/issues/11935#issuecomment-7524870797)
+on VictoriaMetrics issue 11935, where every distinct regex filter holds memory
+that the regex cache doesn't count. [FINDINGS.md](FINDINGS.md) explains the
+mechanism and compares the fixes.
+
+## The patches
+
+Each is one commit on top of v1.158.0. They are experiments for measuring, with
+no tests of their own yet.
+
+| In the comment | Diff | Results |
+|---|---|---|
+| v1.158.0 | – | [`results/base`](results/base), [`results/base-again`](results/base-again) (three more out-of-memory runs) |
+| No cache | [`11935-remove`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-remove) | [`results/remove`](results/remove) |
+| Cap | [`11935-cap`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-cap) | [`results/cap`](results/cap) |
+| Evict | [`11935-track`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-track) | [`results/track`](results/track) |
+| Budget | [`11935-budget`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-budget) | [`results/budget`](results/budget) |
+
+## Where each number comes from
+
+The comment gives medians. [`results/summary.txt`](results/summary.txt) has the
+median and range of every scenario:
+
+| In the comment | Scenario | Column |
+|---|---|---|
+| Survives 2,000 regexes | `oom` | `status` |
+| 500 regexes sent once | `size-20000-500` | `first_s`, `heap_MB` |
+| 50 cheap regexes, repeated | `churn-simple` | `repeat_s` |
+| 50 expensive regexes, repeated | `churn-costly` | `repeat_s` |
+| 500 regexes, 1,000 values | `size-1000-500` | `heap_MB` |
+| The expiry flag | `flag-expire-1m` | `heap_MB` |
+| Repeated queries that fit in the 5% | [`results/summary-fits.txt`](results/summary-fits.txt) | `repeat_s` |
+| Ingestion with the cache off | [`results/ingest.csv`](results/ingest.csv) | `cpu_seconds` |
+
+Each run keeps its samples (`.csv`), server log (`.log`), peak memory and
+out-of-memory count (`.memory`), and how it ended (`.status`). A finished run
+also has its heap profile's top entries (`.heap-top.txt`).
+
+## Run it
+
+It needs Linux with cgroup v2 and a systemd user session, for the 3 GiB memory
+limit, plus Go, Python 3 and curl. No Python packages are needed. Port 18428
+must be free.
+
+Build v1.158.0 and a patch:
+
+```bash
+git clone https://github.com/iguigova/vm-11935-repro
+git clone https://github.com/VictoriaMetrics/VictoriaMetrics
+cd VictoriaMetrics
+git checkout v1.158.0
+go build -o ../vm-11935-repro/bin/base ./app/victoria-metrics
+git fetch https://github.com/iguigova/VictoriaMetrics 11935-budget
+git checkout FETCH_HEAD
+go build -o ../vm-11935-repro/bin/budget ./app/victoria-metrics
+cd ../vm-11935-repro
+```
+
+Run one case, here the one that kills v1.158.0:
+
+```bash
+./run.sh bin/base results/try/base-oom.1 "--series 20000 --regexes 2000"
+./run.sh bin/budget results/try/budget-oom.1 "--series 20000 --regexes 2000"
+cat results/try/*.status    # "died 137" for base, "finished" for budget
+```
+
+Run them all, three times each. This overwrites the results here:
+
+```bash
+./matrix.sh bin/base base --flags
+./matrix.sh bin/budget budget
+python3 summarize.py base budget
+python3 ingest.py > results/ingest.csv
+```
+
+The repeated queries that fit in the 5% aren't part of `matrix.sh`. One run:
+
+```bash
+./run.sh bin/budget results/fits/budget-costly.1 \
+  "--series 20000 --regexes 30 --rounds 6 --churn 100 --pattern costly"
+```
+
+## The machine
+
+Intel Core i7-11850H (16 threads), 30 GiB of memory, Linux 7.0, Go 1.27.4,
+Python 3.14.4. It's a laptop in normal use, so compare the timings with each
+other rather than with another machine's.
+
+## Edges
+
+The workload is synthetic, so it doesn't show how common the problem is. Only
+single-node VictoriaMetrics was tested.
+
+## Licence
+
+[MIT](LICENSE)

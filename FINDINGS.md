@@ -71,7 +71,7 @@ Scraping and the Graphite, OpenTelemetry and other parsers were not measured.
 
 Rules fixed before measuring: survive the 2,000-regex run; keep repeated
 queries within 5% of the default or within its run-to-run range; of those left,
-the least code wins. Local branches `11935-<name>`:
+the least code wins. The patches are linked from [README.md](README.md):
 
 | | default | `remove` | `cap` | `track` | `budget` |
 |---|---|---|---|---|---|
