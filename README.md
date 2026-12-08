@@ -13,7 +13,7 @@ no tests of their own yet.
 
 | In the comment | Diff | Results |
 |---|---|---|
-| v1.158.0 | – | [`results/base`](results/base), [`results/base-again`](results/base-again) (three more out-of-memory runs) |
+| v1.158.0 | – | [`results/base`](results/base), [`results/base-again`](results/base-again) (the same scenarios again, without the flags) |
 | No cache | [`11935-remove`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-remove) | [`results/remove`](results/remove) |
 | Cap | [`11935-cap`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-cap) | [`results/cap`](results/cap) |
 | Evict | [`11935-track`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-track) | [`results/track`](results/track) |
