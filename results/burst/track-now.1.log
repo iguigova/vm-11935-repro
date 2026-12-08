@@ -1,0 +1,45 @@
+2026-12-08T20:28:26.356Z	info	lib/logger/flag.go:12	build version: 
+2026-12-08T20:28:26.357Z	info	lib/logger/flag.go:13	command-line flags
+2026-12-08T20:28:26.357Z	info	lib/logger/flag.go:20	  -httpListenAddr="127.0.0.1:18428"
+2026-12-08T20:28:26.357Z	info	lib/logger/flag.go:20	  -retentionPeriod="1y"
+2026-12-08T20:28:26.357Z	info	lib/logger/flag.go:20	  -storageDataPath="/tmp/tmp.b3tBG3mEON"
+2026-12-08T20:28:26.357Z	info	app/victoria-metrics/main.go:96	starting VictoriaMetrics at "[127.0.0.1:18428]"...
+2026-12-08T20:28:26.357Z	info	app/vmstorage/main.go:154	opening storage at "/tmp/tmp.b3tBG3mEON" with -retentionPeriod=1y
+2026-12-08T20:28:26.357Z	info	lib/memory/memory.go:61	limiting caches to 1932735283 bytes, leaving 1288490189 bytes to the OS according to -memory.allowedPercent=60, system memory limit 3221225472 bytes
+2026-12-08T20:28:26.357Z	info	lib/workingsetcache/cache.go:98	creating new cache at /tmp/tmp.b3tBG3mEON/cache/metricName_tsid with max size 715112054 bytes
+2026-12-08T20:28:26.358Z	info	lib/workingsetcache/cache.go:98	creating new cache at /tmp/tmp.b3tBG3mEON/cache/metricID_tsid with max size 120795955 bytes
+2026-12-08T20:28:26.358Z	info	lib/workingsetcache/cache.go:98	creating new cache at /tmp/tmp.b3tBG3mEON/cache/metricID_metricName with max size 193273528 bytes
+2026-12-08T20:28:26.358Z	info	lib/storage/storage.go:260	resetting tsidCache in order to properly track metric name usage stats
+2026-12-08T20:28:26.359Z	info	lib/storage/partition.go:201	creating a partition "2026_12" with smallPartsPath="/tmp/tmp.b3tBG3mEON/data/small/2026_12", bigPartsPath="/tmp/tmp.b3tBG3mEON/data/big/2026_12", indexDBPartsPath="/tmp/tmp.b3tBG3mEON/data/indexdb/2026_12"
+2026-12-08T20:28:26.359Z	info	lib/storage/partition.go:221	partition "2026_12" has been created
+2026-12-08T20:28:26.359Z	info	app/vmstorage/vmstorage.go:75	limiting -search.maxUniqueTimeseries to 402653 according to -search.maxConcurrentRequests=16 and remaining memory=1288490189 bytes. To increase the limit, reduce -search.maxConcurrentRequests or increase memory available to the process.
+2026-12-08T20:28:26.360Z	info	app/vmstorage/main.go:178	successfully opened storage "/tmp/tmp.b3tBG3mEON" in 0.003 seconds; partsCount: 0; blocksCount: 0; rowsCount: 0; sizeBytes: 0
+2026-12-08T20:28:26.360Z	info	app/vmselect/promql/rollup_result_cache.go:129	loading rollupResult cache from "/tmp/tmp.b3tBG3mEON/cache/rollupResult"...
+2026-12-08T20:28:26.360Z	info	lib/workingsetcache/cache.go:98	creating new cache at /tmp/tmp.b3tBG3mEON/cache/rollupResult with max size 120795955 bytes
+2026-12-08T20:28:26.360Z	info	app/vmselect/promql/rollup_result_cache.go:158	loaded rollupResult cache from "/tmp/tmp.b3tBG3mEON/cache/rollupResult" in 0.000 seconds; entriesCount: 0, sizeBytes: 0
+2026-12-08T20:28:26.360Z	info	app/victoria-metrics/main.go:113	started VictoriaMetrics in 0.003 seconds
+2026-12-08T20:28:26.360Z	info	lib/httpserver/httpserver.go:176	started server at http://127.0.0.1:18428/
+2026-12-08T20:28:26.360Z	info	lib/httpserver/httpserver.go:178	pprof handlers are exposed at http://127.0.0.1:18428/debug/pprof/
+2026-12-08T20:28:26.836Z	info	app/vmstorage/main.go:282	flushing storage to make pending data available for reading
+2026-12-08T20:28:32.144Z	info	app/vmstorage/main.go:282	flushing storage to make pending data available for reading
+2026-12-08T20:28:33.560Z	info	app/vmstorage/main.go:282	flushing storage to make pending data available for reading
+2026-12-08T20:28:34.734Z	info	app/vmstorage/main.go:282	flushing storage to make pending data available for reading
+2026-12-08T20:28:35.907Z	info	app/vmstorage/main.go:282	flushing storage to make pending data available for reading
+2026-12-08T20:28:37.093Z	info	app/vmstorage/main.go:282	flushing storage to make pending data available for reading
+2026-12-08T20:28:38.522Z	info	app/victoria-metrics/main.go:117	received signal terminated
+2026-12-08T20:28:38.523Z	info	app/victoria-metrics/main.go:122	gracefully shutting down webservice at "[127.0.0.1:18428]"
+2026-12-08T20:28:38.523Z	info	app/victoria-metrics/main.go:127	successfully shut down the webservice in 0.000 seconds
+2026-12-08T20:28:38.523Z	info	app/vmstorage/main.go:233	gracefully closing the storage at /tmp/tmp.b3tBG3mEON
+2026-12-08T20:28:38.524Z	info	lib/workingsetcache/cache.go:385	saving curr cache to /tmp/tmp.b3tBG3mEON/cache/metricName_tsid by using 16 concurrent workers
+2026-12-08T20:28:38.526Z	info	lib/workingsetcache/cache.go:391	cache has been successfully saved to /tmp/tmp.b3tBG3mEON/cache/metricName_tsid in 0.002 seconds; entriesCount: 20500, sizeBytes: 33554432
+2026-12-08T20:28:38.526Z	info	lib/workingsetcache/cache.go:385	saving curr cache to /tmp/tmp.b3tBG3mEON/cache/metricID_tsid by using 16 concurrent workers
+2026-12-08T20:28:38.527Z	info	lib/workingsetcache/cache.go:391	cache has been successfully saved to /tmp/tmp.b3tBG3mEON/cache/metricID_tsid in 0.001 seconds; entriesCount: 530, sizeBytes: 22020096
+2026-12-08T20:28:38.528Z	info	lib/workingsetcache/cache.go:385	saving curr cache to /tmp/tmp.b3tBG3mEON/cache/metricID_metricName by using 16 concurrent workers
+2026-12-08T20:28:38.529Z	info	lib/workingsetcache/cache.go:391	cache has been successfully saved to /tmp/tmp.b3tBG3mEON/cache/metricID_metricName in 0.001 seconds; entriesCount: 530, sizeBytes: 22020096
+2026-12-08T20:28:38.529Z	info	lib/storage/metricnamestats/tracker.go:211	saving metric name usage stats to /tmp/tmp.b3tBG3mEON/cache/metric_usage_tracker
+2026-12-08T20:28:38.529Z	info	lib/storage/metricnamestats/tracker.go:253	metric name usage stats has been successfully saved to /tmp/tmp.b3tBG3mEON/cache/metric_usage_tracker in 0.000 seconds; entriesCount: 1, sizeBytes: 65
+2026-12-08T20:28:38.529Z	info	app/vmstorage/main.go:240	successfully closed the storage in 0.006 seconds
+2026-12-08T20:28:38.529Z	info	app/vmstorage/main.go:243	the vmstorage has been stopped
+2026-12-08T20:28:38.529Z	info	lib/workingsetcache/cache.go:385	saving curr cache to /tmp/tmp.b3tBG3mEON/cache/rollupResult by using 16 concurrent workers
+2026-12-08T20:28:38.529Z	info	lib/workingsetcache/cache.go:391	cache has been successfully saved to /tmp/tmp.b3tBG3mEON/cache/rollupResult in 0.000 seconds; entriesCount: 0, sizeBytes: 0
+2026-12-08T20:28:38.530Z	info	app/victoria-metrics/main.go:135	the VictoriaMetrics has been stopped in 0.007 seconds

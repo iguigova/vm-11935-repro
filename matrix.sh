@@ -9,6 +9,9 @@
 #   churn-*     the same, with 100 new series before each repeat
 #   fits        churn-* with 30 regexes, whose results fit in the budget; these
 #               go to results/fits/<label>-*
+#   burst       fits with costly regexes, after 500 one-off regexes: right after
+#               them (now) and 75 seconds later (later); these go to
+#               results/burst/<label>-*
 #   flag-*      the original, with one of the interning flags set (--flags)
 #   idle        the original, then 270 idle seconds (--flags)
 #
@@ -17,6 +20,7 @@
 #
 # Usage:
 #   matrix.sh <binary> <label> [--flags]
+#   matrix.sh <binary> <label> --burst     only the burst scenarios
 set -uo pipefail
 case "${1:-}" in -h|--help) awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"; exit 0 ;; esac
 
@@ -59,6 +63,12 @@ fits() {
   done
 }
 
+burst() {
+  local build=$label label=burst
+  scenario "$build-now" "$FITS --pattern costly --burst 500"
+  scenario "$build-later" "$FITS --pattern costly --burst 500 --pause 75"
+}
+
 flags() {
   scenario flag-expire-1m "$DISTINCT" -internStringCacheExpireDuration=1m
   scenario flag-disabled "$DISTINCT" -internStringDisableCache=true
@@ -67,10 +77,12 @@ flags() {
   RUNS=1 scenario idle "$DISTINCT --idle 270"
 }
 
-[[ "$#" -ge 2 ]] || { echo "matrix.sh: usage: matrix.sh <binary> <label> [--flags]" >&2; exit 2; }
+[[ "$#" -ge 2 ]] || { echo "matrix.sh: usage: matrix.sh <binary> <label> [--flags|--burst]" >&2; exit 2; }
 bin=$1 label=$2
+if [[ "${3:-}" == --burst ]]; then burst; exit 0; fi
 scenario oom "--series 20000 --regexes 2000"
 repeats
 sizes
 fits
+burst
 if [[ "${3:-}" == --flags ]]; then flags; fi

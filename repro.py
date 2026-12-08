@@ -137,12 +137,24 @@ def parse_args(argv):
                         help="series to add before each repeated round")
     parser.add_argument("--idle", type=int, default=0,
                         help="seconds to wait before one last sample")
+    parser.add_argument("--burst", type=int, default=0,
+                        help="one-off simple regexes to send before the rounds")
+    parser.add_argument("--pause", type=int, default=0,
+                        help="seconds to wait between the burst and the rounds")
     return parser.parse_args(argv)
 
 
 def add_churn(args, number):
     first = args.series + (number - 2) * args.churn
     load_series(args.base, range(first, first + args.churn))
+
+
+def send_burst(args):
+    # The last tag values, so that no round sends the same regexes.
+    end = args.series
+    for first in range(end - args.burst, end, SELECTORS_PER_REQUEST):
+        export(args.base, "simple", batch(end, first))
+    time.sleep(args.pause)
 
 
 def run_round(args, number):
@@ -159,6 +171,7 @@ def main(argv):
     load_series(args.base, range(args.series))
     print(HEADER, flush=True)
     print_row(args.base, 0, 0, 0, 0)
+    send_burst(args)
     for number in range(1, args.rounds + 1):
         run_round(args, number)
     if args.idle:

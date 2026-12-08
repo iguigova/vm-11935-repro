@@ -80,7 +80,7 @@ the least code wins. The patches are linked from [README.md](README.md):
 | 500 regexes used once | 3.2 s | 0.69 s | 1.96 s | 2.63 s | 0.98 s |
 | 50 simple, repeated | 0.102 s | 0.078 s | 0.112 s | 0.166 s | 0.099 s |
 | 50 costly, repeated | 0.107 s | 0.309 s | 0.250 s | 0.259 s | 0.181 s |
-| lines added, without tests | | 2 | 31 | 68 | 82 |
+| lines added, without tests | | 2 | 31 | 68 | 82, or 134 with the later fixes and metrics |
 
 - `remove`: no match cache for tag filters.
 - `cap`: 10,000 results a regex, charged to the cache up front.
@@ -97,9 +97,27 @@ follow-up, added after seeing those results, uses 30 regexes, which fit:
 | 30 simple, repeated | 0.060 s | 0.047 s | 0.061 s | 0.061 s |
 | 30 costly, repeated | 0.062 s | 0.178 s | 0.063 s | 0.063 s |
 
-`budget` is the best of the four: it costs nothing below the limit and degrades
-least above it. Its weakness, not measured: one-off regexes can fill the budget,
-and then repeated ones run uncached until those are dropped.
+In these tests `budget` is the best of the four: it costs nothing below the
+limit and degrades least above it.
+
+## One-off regexes before repeated ones
+
+500 regexes used once, then 30 costly ones repeated, which fit in the limit on
+their own (`results/summary-burst.txt`):
+
+| | default | `remove` | `cap` | `track` | `budget-fixed` | `budget-idle` |
+|---|---|---|---|---|---|---|
+| right after | 0.061 s | 0.192 s | 0.142 s | 0.065 s | 0.199 s | 0.203 s |
+| 75 seconds later | 0.063 s | 0.185 s | 0.140 s | 0.063 s | 0.200 s | 0.064 s |
+
+The one-off regexes fill the budget, so the repeated ones run uncached until
+those are dropped. `budget-fixed` waits for the regex cache to drop them, after
+3 idle minutes or more. `budget-idle` drops regexes idle for a minute once the
+budget is full. `track` evicts right away, so it does better here, but worse
+in the tests above.
+
+A shorter idle time recovers sooner, but must exceed the time between repeats,
+or the repeated regexes are dropped too.
 
 Caching a regex from its second use was rejected unbuilt: each query looks its
 regex up twice, so the first query would already count as a repeat.

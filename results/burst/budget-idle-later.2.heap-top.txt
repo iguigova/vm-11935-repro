@@ -1,0 +1,100 @@
+File: budget-idle
+Build ID: f9d48adc78e58e5af29f67d331f4ebd5c441cd18
+Type: inuse_space
+Time: 2026-12-08 13:49:56 MST
+Showing nodes accounting for 183.91MB, 96.58% of 190.41MB total
+Dropped 94 nodes (cum <= 0.95MB)
+      flat  flat%   sum%        cum   cum%
+      80MB 42.01% 42.01%       80MB 42.01%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.newRawRows (inline)
+   40.01MB 21.01% 63.02%    40.01MB 21.01%  internal/sync.newIndirectNode[go.shape.interface {},go.shape.interface {}] (inline)
+      26MB 13.66% 76.68%       26MB 13.66%  internal/sync.newEntryNode[go.shape.interface {},go.shape.interface {}] (inline)
+   18.50MB  9.72% 86.39%    89.01MB 46.74%  github.com/VictoriaMetrics/VictoriaMetrics/lib/bytesutil.(*FastStringMatcher).Match
+    6.91MB  3.63% 90.03%     6.91MB  3.63%  github.com/VictoriaMetrics/VictoriaMetrics/lib/mergeset.(*inmemoryBlock).Add (inline)
+    4.50MB  2.36% 92.39%     4.50MB  2.36%  internal/stringslite.Clone (inline)
+    2.50MB  1.32% 93.70%     2.50MB  1.32%  runtime.mallocgc
+    1.85MB  0.97% 94.68%     1.85MB  0.97%  github.com/VictoriaMetrics/VictoriaMetrics/app/vmselect/netstorage.getTmpBlocksFile
+    1.06MB  0.56% 95.24%     1.06MB  0.56%  github.com/VictoriaMetrics/VictoriaMetrics/lib/bytesutil.ResizeNoCopyNoOverallocate (inline)
+    1.06MB  0.56% 95.80%     2.56MB  1.35%  github.com/VictoriaMetrics/fastcache.New
+       1MB  0.53% 96.32%        1MB  0.53%  github.com/VictoriaMetrics/fastcache.(*bucket).Reset
+    0.50MB  0.26% 96.58%     1.50MB  0.79%  github.com/VictoriaMetrics/fastcache.(*bucket).Init
+         0     0% 96.58%    87.06MB 45.72%  github.com/VictoriaMetrics/VictoriaMetrics/app/vminsert/common.(*InsertCtx).FlushBufs
+         0     0% 96.58%    87.06MB 45.72%  github.com/VictoriaMetrics/VictoriaMetrics/app/vminsert/vmimport.InsertHandler.func1
+         0     0% 96.58%    87.06MB 45.72%  github.com/VictoriaMetrics/VictoriaMetrics/app/vminsert/vmimport.insertRows
+         0     0% 96.58%    92.69MB 48.68%  github.com/VictoriaMetrics/VictoriaMetrics/app/vmselect.RequestHandler
+         0     0% 96.58%    92.19MB 48.41%  github.com/VictoriaMetrics/VictoriaMetrics/app/vmselect/netstorage.ProcessSearchQuery
+         0     0% 96.58%    92.69MB 48.68%  github.com/VictoriaMetrics/VictoriaMetrics/app/vmselect/prometheus.ExportHandler
+         0     0% 96.58%    92.19MB 48.41%  github.com/VictoriaMetrics/VictoriaMetrics/app/vmselect/prometheus.exportHandler
+         0     0% 96.58%    90.33MB 47.44%  github.com/VictoriaMetrics/VictoriaMetrics/app/vmstorage.(*VMStorage).GetSearch
+         0     0% 96.58%    87.06MB 45.72%  github.com/VictoriaMetrics/VictoriaMetrics/app/vmstorage.(*VMStorage).WriteRows
+         0     0% 96.58%     2.53MB  1.33%  github.com/VictoriaMetrics/VictoriaMetrics/app/vmstorage.Init
+         0     0% 96.58%    93.72MB 49.22%  github.com/VictoriaMetrics/VictoriaMetrics/lib/httpserver.builtinRoutesHandler
+         0     0% 96.58%    93.72MB 49.22%  github.com/VictoriaMetrics/VictoriaMetrics/lib/httpserver.handlerWrapper
+         0     0% 96.58%    93.72MB 49.22%  github.com/VictoriaMetrics/VictoriaMetrics/lib/httpserver.serveWithListener.func3
+         0     0% 96.58%    93.72MB 49.22%  github.com/VictoriaMetrics/VictoriaMetrics/lib/httpserver.serveWithListener.func4
+         0     0% 96.58%     5.85MB  3.07%  github.com/VictoriaMetrics/VictoriaMetrics/lib/mergeset.(*Table).AddItems
+         0     0% 96.58%     1.06MB  0.56%  github.com/VictoriaMetrics/VictoriaMetrics/lib/mergeset.(*Table).createInmemoryPart
+         0     0% 96.58%     1.06MB  0.56%  github.com/VictoriaMetrics/VictoriaMetrics/lib/mergeset.(*Table).flushBlocksToInmemoryParts.func1
+         0     0% 96.58%     1.56MB  0.82%  github.com/VictoriaMetrics/VictoriaMetrics/lib/mergeset.(*Table).mergePartsInternal
+         0     0% 96.58%     1.56MB  0.82%  github.com/VictoriaMetrics/VictoriaMetrics/lib/mergeset.(*Table).mustMergeIntoInmemoryPart
+         0     0% 96.58%     1.06MB  0.56%  github.com/VictoriaMetrics/VictoriaMetrics/lib/mergeset.(*blockStreamMerger).Merge
+         0     0% 96.58%     1.03MB  0.54%  github.com/VictoriaMetrics/VictoriaMetrics/lib/mergeset.(*inmemoryBlock).UnmarshalData
+         0     0% 96.58%     5.85MB  3.07%  github.com/VictoriaMetrics/VictoriaMetrics/lib/mergeset.(*rawItemsShard).AddItems
+         0     0% 96.58%     5.85MB  3.07%  github.com/VictoriaMetrics/VictoriaMetrics/lib/mergeset.(*rawItemsShards).AddItems
+         0     0% 96.58%     1.56MB  0.82%  github.com/VictoriaMetrics/VictoriaMetrics/lib/mergeset.mergeBlockStreams
+         0     0% 96.58%    87.06MB 45.72%  github.com/VictoriaMetrics/VictoriaMetrics/lib/protoparser/protoparserutil.StartUnmarshalWorkers.func1
+         0     0% 96.58%    87.06MB 45.72%  github.com/VictoriaMetrics/VictoriaMetrics/lib/protoparser/vmimport/stream.(*unmarshalWork).Unmarshal
+         0     0% 96.58%    87.06MB 45.72%  github.com/VictoriaMetrics/VictoriaMetrics/lib/protoparser/vmimport/stream.(*unmarshalWork).runCallback
+         0     0% 96.58%    90.33MB 47.44%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*Search).Init
+         0     0% 96.58%    87.06MB 45.72%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*Storage).AddRows
+         0     0% 96.58%    90.33MB 47.44%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*Storage).SearchTSIDs
+         0     0% 96.58%    90.33MB 47.44%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*Storage).SearchTSIDs.func1
+         0     0% 96.58%    86.35MB 45.35%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*Storage).add
+         0     0% 96.58%     2.03MB  1.07%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*Storage).mustLoadCache
+         0     0% 96.58%    90.33MB 47.44%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*indexDB).SearchTSIDs
+         0     0% 96.58%     5.85MB  3.07%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*indexDB).createPerDayIndexes
+         0     0% 96.58%    90.33MB 47.44%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*indexDB).searchMetricIDsByDateAndFilters
+         0     0% 96.58%    90.33MB 47.44%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*indexDB).searchMetricIDsByDateAndFiltersSlow
+         0     0% 96.58%    90.33MB 47.44%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*indexDB).searchTSIDs
+         0     0% 96.58%    90.33MB 47.44%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*indexDB).searchTSIDsByDateAndFilters
+         0     0% 96.58%    89.54MB 47.02%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*indexSearch).getMetricIDsForDateAndFilters
+         0     0% 96.58%    89.54MB 47.02%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*indexSearch).getMetricIDsForDateTagFilter
+         0     0% 96.58%    89.54MB 47.02%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*indexSearch).getMetricIDsForTagFilter
+         0     0% 96.58%    89.54MB 47.02%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*indexSearch).getMetricIDsForTagFilterSlow
+         0     0% 96.58%       80MB 42.01%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*partition).AddRows
+         0     0% 96.58%       80MB 42.01%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*rawRowsShard).addRows
+         0     0% 96.58%       80MB 42.01%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*rawRowsShards).addRows
+         0     0% 96.58%       80MB 42.01%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*table).MustAddRows
+         0     0% 96.58%    89.01MB 46.74%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.(*tagFilter).matchSuffix
+         0     0% 96.58%     2.53MB  1.33%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.MustOpenStorage
+         0     0% 96.58%     5.85MB  3.07%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.createAllIndexesForMetricName
+         0     0% 96.58%    89.01MB 46.74%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.getOptimizedReMatchFunc.func2
+         0     0% 96.58%    89.01MB 46.74%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.getOptimizedReMatchFuncExt.func12
+         0     0% 96.58%    90.33MB 47.44%  github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.searchAndMerge[go.shape.[]github.com/VictoriaMetrics/VictoriaMetrics/lib/storage.TSID]
+         0     0% 96.58%     2.56MB  1.35%  github.com/VictoriaMetrics/VictoriaMetrics/lib/workingsetcache.Load (inline)
+         0     0% 96.58%     2.56MB  1.35%  github.com/VictoriaMetrics/VictoriaMetrics/lib/workingsetcache.loadWithExpire
+         0     0% 96.58%     2.56MB  1.35%  github.com/VictoriaMetrics/VictoriaMetrics/lib/workingsetcache.newWithAutoCleanup
+         0     0% 96.58%     3.06MB  1.61%  github.com/VictoriaMetrics/VictoriaMetrics/lib/workingsetcache.newWithExpire
+         0     0% 96.58%    93.72MB 49.22%  github.com/klauspost/compress/gzhttp.NewWrapper.func1.1
+         0     0% 96.58%    66.01MB 34.67%  internal/sync.(*HashTrieMap[go.shape.interface {},go.shape.interface {}]).LoadOrStore
+         0     0% 96.58%    40.01MB 21.01%  internal/sync.(*HashTrieMap[go.shape.interface {},go.shape.interface {}]).expand
+         0     0% 96.58%     3.06MB  1.61%  main.main
+         0     0% 96.58%    93.22MB 48.96%  main.requestHandler
+         0     0% 96.58%    93.72MB 49.22%  net/http.(*conn).serve
+         0     0% 96.58%    93.72MB 49.22%  net/http.HandlerFunc.ServeHTTP
+         0     0% 96.58%    93.72MB 49.22%  net/http.serverHandler.ServeHTTP
+         0     0% 96.58%        2MB  1.05%  runtime.allocm
+         0     0% 96.58%     1.50MB  0.79%  runtime.doInit (inline)
+         0     0% 96.58%     1.50MB  0.79%  runtime.doInit1
+         0     0% 96.58%     4.57MB  2.40%  runtime.main
+         0     0% 96.58%     1.50MB  0.79%  runtime.mcall
+         0     0% 96.58%        2MB  1.05%  runtime.newm
+         0     0% 96.58%     2.50MB  1.32%  runtime.newobject
+         0     0% 96.58%     1.50MB  0.79%  runtime.park_m
+         0     0% 96.58%        2MB  1.05%  runtime.resetspinning
+         0     0% 96.58%        2MB  1.05%  runtime.schedule
+         0     0% 96.58%        2MB  1.05%  runtime.startm
+         0     0% 96.58%        2MB  1.05%  runtime.wakep
+         0     0% 96.58%     4.50MB  2.36%  strings.Clone (inline)
+         0     0% 96.58%    66.01MB 34.67%  sync.(*Map).LoadOrStore (inline)
+         0     0% 96.58%     1.29MB  0.68%  sync.(*Pool).Get
+         0     0% 96.58%    88.62MB 46.54%  sync.(*WaitGroup).Go.func1

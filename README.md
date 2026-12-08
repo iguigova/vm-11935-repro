@@ -24,14 +24,21 @@ numbers.
 | No cache | [`11935-remove`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-remove) | [`results/remove`](results/remove) |
 | Cap | [`11935-cap`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-cap) | [`results/cap`](results/cap) |
 | Track | [`11935-track`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-track) | [`results/track`](results/track) |
-| Budget | [`11935-budget`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-budget) | [`results/budget`](results/budget), [`results/budget-fixed`](results/budget-fixed) |
+| Budget | [`11935-budget`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-budget) | [`results/budget`](results/budget), [`results/budget`](results/budget), [`results/budget-fixed`](results/budget-fixed), [`results/budget-idle`](results/budget-idle) |
 
-The comment's Budget numbers, in `results/budget`, are from before a fix: at its
-limit, the patch stopped removing expired results. The linked branch has the
-fix, and `results/budget-fixed` has its runs. Those are from a later session, so
-[`results/summary-alternating.txt`](results/summary-alternating.txt) compares
-v1.158.0, `budget` and `budget-fixed` run in turn, five times each. The fix
-changes the medians by 5% or less, and the ranges overlap.
+The comment's Budget numbers are in `results/budget`. The linked branch has two
+fixes made since, each with its own runs:
+
+- **`budget-fixed`**: at its limit, the patch stopped removing expired results.
+  These runs are from a later session, so
+  [`results/summary-alternating.txt`](results/summary-alternating.txt) compares
+  v1.158.0, `budget` and `budget-fixed` run in turn, five times each. The fix
+  changes the medians by 5% or less, and the ranges overlap.
+- **`budget-idle`**: one-off regexes could fill the budget and slow repeated
+  ones down for about four minutes. At its limit, the patch now drops regexes
+  unused for a minute. [FINDINGS.md](FINDINGS.md#one-off-regexes-before-repeated-ones)
+  has the numbers. This build is the patch on VictoriaMetrics `419c04760`, 24
+  commits after v1.158.0, with the branch's metrics too.
 
 ## Where each number comes from
 
@@ -86,8 +93,9 @@ Run them all, three times each. This overwrites the results here:
 ```bash
 ./matrix.sh bin/base base --flags
 ./matrix.sh bin/budget budget
-python3 summarize.py base base-again remove cap track budget budget-fixed > results/summary.txt
+python3 summarize.py base base-again remove cap track budget budget-fixed budget-idle > results/summary.txt
 python3 summarize.py fits > results/summary-fits.txt
+python3 summarize.py burst > results/summary-burst.txt
 python3 ingest.py > results/ingest.csv
 ```
 
