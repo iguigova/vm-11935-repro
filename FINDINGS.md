@@ -80,7 +80,7 @@ the least code wins. The patches are linked from [README.md](README.md):
 | 500 regexes used once | 3.2 s | 0.69 s | 1.96 s | 2.63 s | 0.98 s |
 | 50 simple, repeated | 0.102 s | 0.078 s | 0.112 s | 0.166 s | 0.099 s |
 | 50 costly, repeated | 0.107 s | 0.309 s | 0.250 s | 0.259 s | 0.181 s |
-| lines added | | 2 | 31 | 68 | 65 |
+| lines added, without tests | | 2 | 31 | 68 | 82 |
 
 - `remove`: no match cache for tag filters.
 - `cap`: 10,000 results a regex, charged to the cache up front.
