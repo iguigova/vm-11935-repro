@@ -1,0 +1,4 @@
+round,regexes,exported,seconds,cpu_seconds,rss,heap_inuse,regexps_cache_bytes,regexps_cache_entries,regexps_cache_max_bytes
+0,0,0,0.0000,0.12,51896320,119578624,0,0,96636764
+1,50,50,0.0673,0.22,77627392,141811712,5400,50,96636764
+1,100,50,0.0701,0.33,115900416,183148544,10800,100,96636764

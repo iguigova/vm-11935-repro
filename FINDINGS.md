@@ -1,69 +1,87 @@
 # Issue 11935: memory per distinct regex filter
 
-Measured on single-node VictoriaMetrics built at `6d5ff2488` (the v1.158.0
-release cut). `lib/bytesutil` and `lib/storage/tag_filters.go` are unchanged
-since v1.157.0. Each run: 20,000 series of one metric, told apart by a `tag`
-label; `/api/v1/export` requests of 50 distinct case-insensitive regex
-selectors (`{__name__="m",tag=~"(?i)t000123"}`), each regex sent once; a 3 GiB
-cgroup memory cap, so `-memory.allowedPercent=60` allows 1.8 GiB. Reproduce
-with `run.sh` (header states the scenarios); raw samples are in `results/`.
+Measured on single-node VictoriaMetrics at `6d5ff2488` (the v1.158.0 release
+cut), under a 3 GiB cgroup memory cap with no swap, so
+`-memory.allowedPercent=60` allows 1.8 GiB and the regex cache 96.6 MB.
+`matrix.sh` runs every scenario three times and `summarize.py` prints the
+median and range; figures here are medians. Every run is in `results/`.
+
+The workload is synthetic: one metric whose series differ by a 7-character
+`tag` value, and `/api/v1/export` requests of up to 50 regex selectors.
 
 ## The mechanism, at `6d5ff2488`
 
 - A regex filter that cannot be reduced to literals gets a
   `bytesutil.FastStringMatcher` (`lib/storage/tag_filters.go:616`). It stores
   every string it is tested against, cloned, in an unbounded `sync.Map`
-  (`lib/bytesutil/fast_string_matcher.go:67-68`).
+  (`lib/bytesutil/fast_string_matcher.go:67-68`): about 146 B a string here.
 - The matcher lives in `regexpCache`, whose entry size is
-  `8*len(exprOrig) + len(literalSuffix)` (`tag_filters.go:568`). The map is
-  not in it, so the cache's limit (5% of allowed memory) never sees it.
-- The matcher's caching is switched off by `-internStringDisableCache`
-  (`isSkipCache`, `lib/bytesutil/internstring.go:135-136`), and its entries
-  expire after `-internStringCacheExpireDuration` (`fast_string_matcher.go:73`).
-  Both flags are named for string interning. The expiry runs only inside
-  `Match` on the same matcher (`:70`), so a regex used once is never pruned.
-- The whole matcher is dropped when `regexpCache` evicts the entry after
-  3 minutes without access (`lib/lrucache/lrucache.go:124`).
+  `8*len(exprOrig) + len(literalSuffix)` (`tag_filters.go:568`). The map is not
+  in it, so the cache's limit never sees it.
+- `-internStringDisableCache` turns the matcher's caching off
+  (`lib/bytesutil/internstring.go:135-136`).
+  `-internStringCacheExpireDuration` sets its expiry, but expiry runs only
+  inside `Match` on the same matcher (`fast_string_matcher.go:70`), so a regex
+  used once is never pruned.
+- The whole matcher goes when `regexpCache` drops an entry idle for 3 minutes,
+  checked about every 53 s (`lib/lrucache/lrucache.go:107,124`).
+- Counting the map in `SizeBytes()` alone would corrupt the cache's total:
+  `lrucache` adds the size when the entry is put (`:172`), with the map empty,
+  and subtracts it on removal (`:181`), with the map full.
 
-The heap profile at 500 regexes puts 1,308 MB of 1,333 MB under
-`FastStringMatcher.Match` (`sync.Map` nodes 938 MB, the matcher 292 MB,
-cloned strings 79 MB), all under `getMetricIDsForTagFilterSlow`.
+## The problem
 
-## Results
+20,000 series:
 
-| Run | Heap per distinct regex | Heap after 500 regexes | `regexps` cache size reported | After 270 s idle |
+| Case | Default | `-internStringDisableCache=true` |
+|---|---|---|
+| 500 regexes used once: time | 3.2 s | 0.76 s |
+| the same: CPU | 10 s | 0.8 s |
+| the same: heap | 1,640 MB | 170 MB |
+| 50 simple regexes repeated, series added between: time | 0.102 s | 0.086 s |
+| 50 costly regexes repeated, series added between: time | 0.107 s | 0.315 s |
+
+- 2,000 distinct regexes get the default build OOM-killed at 1,000, in 6 runs
+  of 6, while the cache reports 108 kB.
+- `-internStringCacheExpireDuration=1m` changes nothing: 1,640 MB.
+- The matcher pays off only for costly regexes that repeat. With unchanged
+  series it makes no difference, since whole filter results are cached too.
+- Size decides it: 500 regexes reach 128 MB heap over 1,000 series, 497 MB
+  over 5,000 and 1,640 MB over 20,000.
+
+## The fixes compared
+
+Rules fixed before measuring: survive the 2,000-regex run; keep repeated
+queries within 5% of the default or within its run-to-run range; of those left,
+the least code wins. Local branches `11935-<name>`:
+
+| | default | `remove` | `cap` | `track` | `budget` |
+|---|---|---|---|---|---|
+| 2,000 regexes at 3 GiB | killed | survives | survives | survives | survives |
+| heap at the end of it | – | 183 MB | 256 MB | 302 MB | 287 MB |
+| 500 regexes used once | 3.2 s | 0.69 s | 1.96 s | 2.63 s | 0.98 s |
+| 50 simple, repeated | 0.102 s | 0.078 s | 0.112 s | 0.166 s | 0.099 s |
+| 50 costly, repeated | 0.107 s | 0.309 s | 0.250 s | 0.259 s | 0.181 s |
+| lines added | | 2 | 31 | 68 | 65 |
+
+- `remove`: no match cache for tag filters.
+- `cap`: 10,000 results a regex, charged to the cache up front.
+- `track`: real growth charged to the cache, which evicts.
+- `budget`: real growth counted against the same 5%; at the limit, new results
+  are not stored.
+
+**None passes the second rule**, because of the costly repeated case. The 50
+regexes there need 146 MB, so any fix that keeps to 96.6 MB slows it. A
+follow-up, added after seeing those results, uses 30 regexes, which fit:
+
+| | default | `remove` | `track` | `budget` |
 |---|---|---|---|---|
-| default | 2.92 MB (146 B per tag value) | 1,641 MB | 54,000 B | 9 MB heap, 0 entries |
-| `-internStringCacheExpireDuration=1m` | 2.91 MB | 1,635 MB | 54,000 B | 9 MB heap, 0 entries |
-| `-internStringDisableCache=true` | 68 KB | 208 MB | 54,000 B | 9 MB heap, 0 entries |
+| 30 simple, repeated | 0.060 s | 0.047 s | 0.061 s | 0.061 s |
+| 30 costly, repeated | 0.062 s | 0.178 s | 0.063 s | 0.063 s |
 
-- The cache reports 108 B per regex; the heap grows by 2.92 MB: about
-  27,000 times more than the cache accounts for. Its limit was 96.6 MB.
-- **OOM:** with defaults, 2,000 distinct regexes sent back to back were
-  killed by the 3 GiB cap after about 1,000 regexes, about 30 seconds in
-  (`results/default-oom.csv`: heap 2.91 GiB at 1,000; the log ends without
-  an error).
-- Shortening the expiry does not help when each regex is used once; disabling
-  the cache does.
-- After the 3-minute idle eviction the heap is freed, but RSS stays at
-  1.5 GB until the Go runtime returns the pages.
+`budget` is the best of the four: it costs nothing below the limit and degrades
+least above it. Its weakness, not measured: one-off regexes can fill the budget,
+and then repeated ones run uncached until those are dropped.
 
-So the memory is bounded only by (distinct regexes in the last 3 minutes) ×
-(tag values each one is matched against) × ~146 B, and nothing in `/metrics`
-shows it: every cache metric stays small while the heap grows.
-
-## Fix options
-
-1. **Count the map in the entry's size.** Does not fit `lrucache`: it reads
-   `SizeBytes()` once at `PutEntry` (`lrucache.go:172`) and subtracts it again
-   on removal (`:181`), when the map is empty and then full, so a size that
-   grows would corrupt the running total.
-2. **Cap each matcher and charge the cap.** Stop storing new results once a
-   matcher holds N strings, and add N × ~146 B to the entry's size, so the 5%
-   limit evicts. Bounded by construction; fewer regexes stay cached, which
-   needs a benchmark on a regex-heavy workload.
-3. **Make it visible.** Export the matchers' entry count or bytes as a cache
-   metric, so an operator or support engineer sees where the memory is.
-4. **Document the flag** in the troubleshooting guide: many distinct regex
-   filters → `-internStringDisableCache=true`.
-5. **A flag of its own** for the matcher cache, instead of the interning flags.
+Caching a regex from its second use was rejected unbuilt: each query looks its
+regex up twice, so the first query would already count as a repeat.

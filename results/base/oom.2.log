@@ -1,0 +1,23 @@
+2026-12-08T13:24:47.514Z	info	lib/logger/flag.go:12	build version: 
+2026-12-08T13:24:47.514Z	info	lib/logger/flag.go:13	command-line flags
+2026-12-08T13:24:47.514Z	info	lib/logger/flag.go:20	  -httpListenAddr="127.0.0.1:18428"
+2026-12-08T13:24:47.514Z	info	lib/logger/flag.go:20	  -retentionPeriod="1y"
+2026-12-08T13:24:47.514Z	info	lib/logger/flag.go:20	  -storageDataPath="/tmp/tmp.rGOLz2foJt"
+2026-12-08T13:24:47.514Z	info	app/victoria-metrics/main.go:96	starting VictoriaMetrics at "[127.0.0.1:18428]"...
+2026-12-08T13:24:47.514Z	info	app/vmstorage/main.go:154	opening storage at "/tmp/tmp.rGOLz2foJt" with -retentionPeriod=1y
+2026-12-08T13:24:47.515Z	info	lib/memory/memory.go:61	limiting caches to 1932735283 bytes, leaving 1288490189 bytes to the OS according to -memory.allowedPercent=60, system memory limit 3221225472 bytes
+2026-12-08T13:24:47.515Z	info	lib/workingsetcache/cache.go:98	creating new cache at /tmp/tmp.rGOLz2foJt/cache/metricName_tsid with max size 715112054 bytes
+2026-12-08T13:24:47.515Z	info	lib/workingsetcache/cache.go:98	creating new cache at /tmp/tmp.rGOLz2foJt/cache/metricID_tsid with max size 120795955 bytes
+2026-12-08T13:24:47.516Z	info	lib/workingsetcache/cache.go:98	creating new cache at /tmp/tmp.rGOLz2foJt/cache/metricID_metricName with max size 193273528 bytes
+2026-12-08T13:24:47.516Z	info	lib/storage/storage.go:260	resetting tsidCache in order to properly track metric name usage stats
+2026-12-08T13:24:47.517Z	info	lib/storage/partition.go:201	creating a partition "2026_12" with smallPartsPath="/tmp/tmp.rGOLz2foJt/data/small/2026_12", bigPartsPath="/tmp/tmp.rGOLz2foJt/data/big/2026_12", indexDBPartsPath="/tmp/tmp.rGOLz2foJt/data/indexdb/2026_12"
+2026-12-08T13:24:47.517Z	info	lib/storage/partition.go:221	partition "2026_12" has been created
+2026-12-08T13:24:47.517Z	info	app/vmstorage/vmstorage.go:75	limiting -search.maxUniqueTimeseries to 402653 according to -search.maxConcurrentRequests=16 and remaining memory=1288490189 bytes. To increase the limit, reduce -search.maxConcurrentRequests or increase memory available to the process.
+2026-12-08T13:24:47.518Z	info	app/vmstorage/main.go:178	successfully opened storage "/tmp/tmp.rGOLz2foJt" in 0.003 seconds; partsCount: 0; blocksCount: 0; rowsCount: 0; sizeBytes: 0
+2026-12-08T13:24:47.518Z	info	app/vmselect/promql/rollup_result_cache.go:129	loading rollupResult cache from "/tmp/tmp.rGOLz2foJt/cache/rollupResult"...
+2026-12-08T13:24:47.518Z	info	lib/workingsetcache/cache.go:98	creating new cache at /tmp/tmp.rGOLz2foJt/cache/rollupResult with max size 120795955 bytes
+2026-12-08T13:24:47.518Z	info	app/vmselect/promql/rollup_result_cache.go:158	loaded rollupResult cache from "/tmp/tmp.rGOLz2foJt/cache/rollupResult" in 0.000 seconds; entriesCount: 0, sizeBytes: 0
+2026-12-08T13:24:47.518Z	info	app/victoria-metrics/main.go:113	started VictoriaMetrics in 0.004 seconds
+2026-12-08T13:24:47.518Z	info	lib/httpserver/httpserver.go:176	started server at http://127.0.0.1:18428/
+2026-12-08T13:24:47.518Z	info	lib/httpserver/httpserver.go:178	pprof handlers are exposed at http://127.0.0.1:18428/debug/pprof/
+2026-12-08T13:24:47.964Z	info	app/vmstorage/main.go:282	flushing storage to make pending data available for reading
