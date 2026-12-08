@@ -8,8 +8,9 @@ mechanism and compares the fixes.
 
 ## The patches
 
-Each is one commit on top of v1.158.0. Budget has tests of its own. The others
-are experiments for measuring, and two have known defects:
+Budget has its own tests, and its branch is on a later master. The others are
+experiments for measuring, each one commit on top of v1.158.0, and two have
+known defects:
 
 - **Cap** stops removing expired results once a regex reaches its limit.
 - **Track** doesn't subtract expired results from a regex's size, so it
@@ -24,7 +25,7 @@ numbers.
 | No cache | [`11935-remove`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-remove) | [`results/remove`](results/remove) |
 | Cap | [`11935-cap`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-cap) | [`results/cap`](results/cap) |
 | Track | [`11935-track`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-track) | [`results/track`](results/track) |
-| Budget | [`11935-budget`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-budget) | [`results/budget`](results/budget), [`results/budget`](results/budget), [`results/budget-fixed`](results/budget-fixed), [`results/budget-idle`](results/budget-idle) |
+| Budget | [`11935-budget`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/master...iguigova:VictoriaMetrics:11935-budget) | [`results/budget`](results/budget), [`results/budget-fixed`](results/budget-fixed), [`results/budget-idle`](results/budget-idle) |
 
 The comment's Budget numbers are in `results/budget`. The linked branch has two
 fixes made since, each with its own runs:
@@ -37,8 +38,8 @@ fixes made since, each with its own runs:
 - **`budget-idle`**: one-off regexes could fill the budget and slow repeated
   ones down for about four minutes. At its limit, the patch now drops regexes
   unused for a minute. [FINDINGS.md](FINDINGS.md#one-off-regexes-before-repeated-ones)
-  has the numbers. This build is the patch on VictoriaMetrics `419c04760`, 24
-  commits after v1.158.0, with the branch's metrics too.
+  has the numbers. This build is the linked branch, whose base, `419c04760`, is
+  24 commits after v1.158.0.
 
 ## Where each number comes from
 
