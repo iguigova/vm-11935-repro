@@ -49,6 +49,24 @@ The workload is synthetic: one metric whose series differ by a 7-character
 - Size decides it: 500 regexes reach 128 MB heap over 1,000 series, 497 MB
   over 5,000 and 1,640 MB over 20,000.
 
+## What the flag costs at ingestion
+
+`-internStringDisableCache` turns off every interned-string cache in the
+process, and relabeling and the DataDog parser use them too. `ingest.py`, five
+runs each, medians, cache on then off (`results/ingest.csv`):
+
+| Ingestion | Time | CPU |
+|---|---|---|
+| plain, the same series | 0.86 → 0.88 s | 8.1 → 8.1 s |
+| plain, new series | 0.38 → 0.36 s | 12.3 → 12.2 s |
+| relabeling, the same series | 1.33 → 1.88 s (+41%) | 14.1 → 22.8 s (+61%) |
+| relabeling, new series | 0.42 → 0.45 s (+6%) | 15.2 → 16.0 s (+5%) |
+| stream aggregation | 1.38 → 1.42 s (+3%) | 17.2 → 18.1 s (+5%) |
+| DataDog | 1.29 → 2.62 s (+103%) | 6.2 → 11.7 s (+89%) |
+
+The relabeling rules are one four-rule config; the cost depends on the rules.
+Scraping and the Graphite, OpenTelemetry and other parsers were not measured.
+
 ## The fixes compared
 
 Rules fixed before measuring: survive the 2,000-regex run; keep repeated
