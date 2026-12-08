@@ -8,15 +8,22 @@ mechanism and compares the fixes.
 
 ## The patches
 
-Each is one commit on top of v1.158.0. They are experiments for measuring, with
-no tests of their own yet.
+Each is one commit on top of v1.158.0. Budget has tests of its own. The others
+are experiments for measuring, and two have known defects:
+
+- **Cap** stops removing expired results once a regex reaches its limit.
+- **Track** doesn't subtract expired results from a regex's size, so it
+  overcounts a regex that stays in use.
+
+No run here is long enough for results to expire, so neither affects the
+numbers.
 
 | In the comment | Diff | Results |
 |---|---|---|
 | v1.158.0 | – | [`results/base`](results/base), [`results/base-again`](results/base-again) (the same scenarios again, without the flags) |
 | No cache | [`11935-remove`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-remove) | [`results/remove`](results/remove) |
 | Cap | [`11935-cap`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-cap) | [`results/cap`](results/cap) |
-| Evict | [`11935-track`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-track) | [`results/track`](results/track) |
+| Track | [`11935-track`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-track) | [`results/track`](results/track) |
 | Budget | [`11935-budget`](https://github.com/VictoriaMetrics/VictoriaMetrics/compare/v1.158.0...iguigova:VictoriaMetrics:11935-budget) | [`results/budget`](results/budget) |
 
 ## Where each number comes from
@@ -72,15 +79,9 @@ Run them all, three times each. This overwrites the results here:
 ```bash
 ./matrix.sh bin/base base --flags
 ./matrix.sh bin/budget budget
-python3 summarize.py base budget
+python3 summarize.py base base-again remove cap track budget > results/summary.txt
+python3 summarize.py fits > results/summary-fits.txt
 python3 ingest.py > results/ingest.csv
-```
-
-The repeated queries that fit in the 5% aren't part of `matrix.sh`. One run:
-
-```bash
-./run.sh bin/budget results/fits/budget-costly.1 \
-  "--series 20000 --regexes 30 --rounds 6 --churn 100 --pattern costly"
 ```
 
 ## The machine

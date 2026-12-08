@@ -7,6 +7,8 @@
 #   size-S-R    R regexes used once over S series; size-20000-500 is the original
 #   repeat-*    the same 50 regexes sent 6 times, series unchanged
 #   churn-*     the same, with 100 new series before each repeat
+#   fits        churn-* with 30 regexes, whose results fit in the budget; these
+#               go to results/fits/<label>-*
 #   flag-*      the original, with one of the interning flags set (--flags)
 #   idle        the original, then 270 idle seconds (--flags)
 #
@@ -22,6 +24,7 @@ HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 RUNS=3
 REPEAT="--series 20000 --regexes 50 --rounds 6"
 DISTINCT="--series 20000 --regexes 500"
+FITS="--series 20000 --regexes 30 --rounds 6 --churn 100"
 
 scenario() {  # <name> "<repro.py arguments>" [<flag>…]
   local name=$1 args=$2 run out; shift 2
@@ -49,6 +52,13 @@ repeats() {
   done
 }
 
+fits() {
+  local build=$label label=fits pattern
+  for pattern in simple costly; do
+    scenario "$build-$pattern" "$FITS --pattern $pattern"
+  done
+}
+
 flags() {
   scenario flag-expire-1m "$DISTINCT" -internStringCacheExpireDuration=1m
   scenario flag-disabled "$DISTINCT" -internStringDisableCache=true
@@ -62,4 +72,5 @@ bin=$1 label=$2
 scenario oom "--series 20000 --regexes 2000"
 repeats
 sizes
+fits
 if [[ "${3:-}" == --flags ]]; then flags; fi

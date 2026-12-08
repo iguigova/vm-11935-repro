@@ -85,8 +85,8 @@ the least code wins. The patches are linked from [README.md](README.md):
 - `remove`: no match cache for tag filters.
 - `cap`: 10,000 results a regex, charged to the cache up front.
 - `track`: real growth charged to the cache, which evicts.
-- `budget`: real growth counted against the same 5%; at the limit, new results
-  are not stored.
+- `budget`: real growth counted against a separate limit, also 5%; at the limit,
+  new results are not stored.
 
 **None passes the second rule**, because of the costly repeated case. The 50
 regexes there need 146 MB, so any fix that keeps to 96.6 MB slows it. A

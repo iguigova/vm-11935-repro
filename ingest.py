@@ -3,7 +3,8 @@
 Each run starts a fresh single-node VictoriaMetrics under a 3 GiB cgroup
 memory cap, sends it the same rows from several connections, and prints a CSV
 row of time, CPU and peak memory. Runs alternate the cache on and off, so a
-change in the machine's speed falls on both.
+change in the machine's speed falls on both. results/ingest.log holds the last
+run's server log.
 
 Usage: ingest.py [--runs N] [--scenario NAME] > results/ingest.csv
 """
@@ -23,6 +24,7 @@ from repro import get, parse_metrics, post
 
 HERE = Path(__file__).parent
 BINARY = HERE / "bin" / "base"
+LOG = HERE / "results" / "ingest.log"
 ADDRESS = "127.0.0.1:18428"
 BASE = f"http://{ADDRESS}"
 CONNECTIONS = 4
@@ -143,7 +145,7 @@ def wait_ready():
         if is_ready():
             return
         time.sleep(0.2)
-    raise RuntimeError("VictoriaMetrics did not start")
+    raise RuntimeError(f"VictoriaMetrics did not start; see {LOG}")
 
 
 def metrics():
@@ -178,8 +180,7 @@ def measure(scenario):
 def run(scenario, cache):
     with tempfile.TemporaryDirectory() as data:
         flags = [*config_flags(scenario, data), *CACHE_FLAGS[cache]]
-        log = open(Path(data) / "log", "w")
-        with log, subprocess.Popen(command(data, flags), stdout=log, stderr=log) as server:
+        with LOG.open("w") as log, subprocess.Popen(command(data, flags), stdout=log, stderr=log) as server:
             try:
                 wait_ready()
                 return measure(scenario)
